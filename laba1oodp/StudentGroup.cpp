@@ -1,99 +1,86 @@
 ﻿#include "StudentGroup.h"
-#include <iostream>
-#include <fstream>
+#include <codecvt>
 
 StudentGroup::StudentGroup() {}
 
 StudentGroup::~StudentGroup() {
-    std::cout << "Вызывается деструктор StudentGroup..." << std::endl;
-    std::cout << "Удаляется " << students.size() << " студентов" << std::endl;
-    clearGroup(); // Вызывает очистку всех студентов
-    std::cout << "Деструктор StudentGroup завершил работу" << std::endl;
+    clear();
 }
 
-void StudentGroup::addStudent() {
-    Student* newStudent = new Student();
-    newStudent->readFromConsole();
-    students.push_back(newStudent);
-    std::cout << "Студент добавлен успешно!" << std::endl;
+void StudentGroup::addStudent(Student* student) {
+    if (student != nullptr) {
+        students.push_back(student);
+    }
 }
 
 void StudentGroup::displayAllStudents() const {
     if (students.empty()) {
-        std::cout << "Группа пуста." << std::endl;
+        std::wcout << L"Картотека пуста." << std::endl;
         return;
     }
 
-    std::cout << "\n=== Список студентов ===" << std::endl;
+    std::wcout << L"Список студентов (" << students.size() << L"):" << std::endl;
     for (size_t i = 0; i < students.size(); ++i) {
-        std::cout << (i + 1) << ". ";
+        std::wcout << i + 1 << L". ";
         students[i]->displayToConsole();
     }
-    std::cout << "========================\n" << std::endl;
 }
 
-void StudentGroup::clearGroup() {
-    if (students.empty()) {
-        std::cout << "Нет студентов для удаления" << std::endl;
+void StudentGroup::readFromFile(const std::wstring& filename) {
+    std::wifstream inFile(filename);
+    if (!inFile) {
+        std::wcout << L"Ошибка открытия файла для чтения: " << filename << std::endl;
         return;
     }
 
-    std::cout << "Очистка группы:" << std::endl;
-    for (Student* student : students) {
-        std::cout << "  Удаление: " << student->getName() << std::endl;
-        delete student;
+    // Устанавливаем правильную локаль для чтения
+    inFile.imbue(std::locale(std::locale(""), new std::codecvt_utf8<wchar_t>));
+
+    clear();
+
+    Student* student;
+    while (inFile.good()) {
+        student = new Student();
+        student->readFromFile(inFile);
+
+        if (inFile.fail()) {
+            delete student;
+            break;
+        }
+
+        if (!student->getName().empty()) {
+            students.push_back(student);
+        }
+        else {
+            delete student;
+            break;
+        }
+    }
+
+    std::wcout << L"Данные загружены из файла: " << filename << std::endl;
+}
+
+void StudentGroup::writeToFile(const std::wstring& filename) const {
+    std::wofstream outFile(filename);
+    if (!outFile) {
+        std::wcout << L"Ошибка открытия файла для записи: " << filename << std::endl;
+        return;
+    }
+
+    // Устанавливаем правильную локаль для записи
+    outFile.imbue(std::locale(std::locale(""), new std::codecvt_utf8<wchar_t>));
+
+    for (size_t i = 0; i < students.size(); ++i) {
+        students[i]->writeToFile(outFile);
+        outFile << std::endl;  // Добавляем перевод строки после каждой записи
+    }
+
+    std::wcout << L"Данные сохранены в файл: " << filename << std::endl;
+}
+
+void StudentGroup::clear() {
+    for (size_t i = 0; i < students.size(); ++i) {
+        delete students[i];
     }
     students.clear();
-    std::cout << "Группа полностью очищена" << std::endl;
-}
-
-void StudentGroup::readFromFile(const std::string& filename) {
-    std::ifstream file(filename);
-    if (!file.is_open()) {
-        std::cout << "Ошибка открытия файла для чтения!" << std::endl;
-        return;
-    }
-
-    clearGroup(); // Очищаем текущие данные
-
-    /*int count;
-    file >> count;
-    file.ignore();
-
-    for (int i = 0; i < count; ++i) {
-        Student* student = new Student();
-        student->readFromFile(file);
-        students.push_back(student);
-    }*/
-
-    // Читаем студентов до конца файла
-    while (file.peek() != EOF) {
-        Student* student = new Student();
-        student->readFromFile(file);
-        students.push_back(student);
-    }
-
-    file.close();
-    std::cout << "Данные загружены из файла: " << filename << std::endl;
-}
-
-void StudentGroup::writeToFile(const std::string& filename) const {
-    std::ofstream file(filename);
-    if (!file.is_open()) {
-        std::cout << "Ошибка открытия файла для записи!" << std::endl;
-        return;
-    }
-
-    /*file << students.size() << std::endl;
-    for (const Student* student : students) {
-        student->writeToFile(file);
-    }*/
-
-    // Записываем всех студентов без указания количества
-    for (const Student* student : students) {
-        student->writeToFile(file);
-    }
-
-    file.close();
-    std::cout << "Данные сохранены в файл: " << filename << std::endl;
 }

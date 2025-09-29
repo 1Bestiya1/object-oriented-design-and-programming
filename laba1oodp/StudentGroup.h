@@ -10,17 +10,12 @@ private:
 
 public:
     StudentGroup();
-    ~StudentGroup(); // Объявление деструктора
+    ~StudentGroup();
 
-    // Основные методы
-    void addStudent();
+    void addStudent(Student* student);
     void displayAllStudents() const;
-    void clearGroup();
-
-    // Методы для работы с файлами
-    void readFromFile(const std::string& filename);
-    void writeToFile(const std::string& filename) const;
-
-    // Вспомогательные методы
-    bool isEmpty() const { return students.empty(); }
+    void readFromFile(const std::wstring& filename);
+    void writeToFile(const std::wstring& filename) const;
+    void clear();
+    size_t getSize() const { return students.size(); }
 };

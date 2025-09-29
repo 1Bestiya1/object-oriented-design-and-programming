@@ -5,26 +5,22 @@
 
 class Student {
 private:
-    std::string name;
+    std::wstring name;
+    std::wstring surname;
     int age;
-    std::string id;
-    double averageGrade;
+    std::wstring faculty;
+    int course;
 
 public:
     Student();
-    ~Student(); //объ€вление деструктора
+    ~Student();
 
-    // ћетоды дл€ работы с консолью
     void readFromConsole();
     void displayToConsole() const;
+    void readFromFile(std::wifstream& in);
+    void writeToFile(std::wofstream& out) const;
 
-    // ћетоды дл€ работы с файлами
-    void readFromFile(std::ifstream& file);
-    void writeToFile(std::ofstream& file) const;
-
-
-    std::string getName() const { return name; }
+    std::wstring getName() const { return name; }
+    std::wstring getSurname() const { return surname; }
     int getAge() const { return age; }
-    std::string getId() const { return id; }
-    double getAverageGrade() const { return averageGrade; }
 };

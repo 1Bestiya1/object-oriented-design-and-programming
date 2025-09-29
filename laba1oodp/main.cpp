@@ -1,75 +1,75 @@
 #include "StudentGroup.h"
 #include <iostream>
-#include <limits>
+#include <locale>
 
-void displayMenu() {
-    std::cout << "\n=== МЕНЮ КАРТОТЕКИ СТУДЕНТОВ ===" << std::endl;
-    std::cout << "1. Добавить студента" << std::endl;
-    std::cout << "2. Показать всех студентов" << std::endl;
-    std::cout << "3. Сохранить в файл" << std::endl;
-    std::cout << "4. Загрузить из файла" << std::endl;
-    std::cout << "5. Очистить группу" << std::endl;
-    std::cout << "6. Выход" << std::endl;
-    std::cout << "Выберите опцию: ";
+static void displayMenu() {
+    std::wcout << L"\n=== Картотека студентов ===" << std::endl;
+    std::wcout << L"1. Добавить студента" << std::endl;
+    std::wcout << L"2. Показать всех студентов" << std::endl;
+    std::wcout << L"3. Сохранить в файл" << std::endl;
+    std::wcout << L"4. Загрузить из файла" << std::endl;
+    std::wcout << L"5. Очистить картотеку" << std::endl;
+    std::wcout << L"0. Выход" << std::endl;
+    std::wcout << L"Выберите действие: ";
+}
+
+void clearInputBuffer() {
+    std::wcin.clear();
+    std::wcin.sync();
 }
 
 int main() {
-    StudentGroup group;
-    int choice;
-    std::string filename;
+    std::locale::global(std::locale("rus_rus.866"));
+    std::wcout.imbue(std::locale());
+    std::wcin.imbue(std::locale());
 
-    setlocale(LC_ALL, "Russian");
+    StudentGroup group;
+    int choice = 0;
 
     do {
         displayMenu();
-        std::cin >> choice;
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::wcin >> choice;
+        clearInputBuffer();
 
         switch (choice) {
-        case 1:
-            group.addStudent();
+        case 1: {
+            Student* newStudent = new Student();
+            newStudent->readFromConsole();
+            group.addStudent(newStudent);
+            std::wcout << L"Студент добавлен." << std::endl;
             break;
-
+        }
         case 2:
             group.displayAllStudents();
             break;
-
-        case 3:
-            if (group.isEmpty()) {
-                std::cout << "Группа пуста - нечего сохранять!" << std::endl;
-            }
-            else {
-                std::cout << "Введите имя файла для сохранения: ";
-                std::getline(std::cin, filename);
-                group.writeToFile(filename);
-            }
+        case 3: {
+            std::wstring filename;
+            std::wcout << L"Введите имя файла для сохранения: ";
+            std::wcin >> filename;
+            clearInputBuffer();
+            group.writeToFile(filename);
             break;
-
-        case 4:
-            std::cout << "Введите имя файла для загрузки: ";
-            std::getline(std::cin, filename);
+        }
+        case 4: {
+            std::wstring filename;
+            std::wcout << L"Введите имя файла для загрузки: ";
+            std::wcin >> filename;
+            clearInputBuffer();
             group.readFromFile(filename);
             break;
-
+        }
         case 5:
-            group.clearGroup();
+            group.clear();
+            std::wcout << L"Картотека очищена." << std::endl;
             break;
-
-        case 6:
-            std::cout << "Выход из программы..." << std::endl;
+        case 0:
+            std::wcout << L"Выход из программы." << std::endl;
             break;
-
         default:
-            std::cout << "Неверный выбор! Попробуйте снова." << std::endl;
+            std::wcout << L"Неверный выбор. Попробуйте снова." << std::endl;
             break;
         }
-
-        if (choice != 6) {
-            std::cout << "\nНажмите Enter для продолжения...";
-            std::cin.get();
-        }
-
-    } while (choice != 6);
+    } while (choice != 0);
 
     return 0;
 }

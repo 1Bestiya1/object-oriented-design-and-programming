@@ -1,49 +1,41 @@
 ﻿#include "Student.h"
-#include <iostream>
-#include <limits>
+#include <codecvt>
 
-Student::Student() : name(""), age(0), id(""), averageGrade(0.0) {}
+Student::Student() : name(L""), surname(L""), age(0), faculty(L""), course(0) {}
 
-Student::~Student() {
-    std::cout << "Деструктор Student: удален " << name << " (ID: " << id << ")" << std::endl;
-}
+Student::~Student() {}
 
 void Student::readFromConsole() {
-    std::cout << "Введите имя студента: ";
-    std::getline(std::cin, name);
+    std::wcout << L"Введите имя: ";
+    std::wcin >> name;
 
-    std::cout << "Введите возраст: ";
-    std::cin >> age;
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::wcout << L"Введите фамилию: ";
+    std::wcin >> surname;
 
-    std::cout << "Введите ID: ";
-    std::getline(std::cin, id);
+    std::wcout << L"Введите возраст: ";
+    std::wcin >> age;
+    std::wcin.clear();
+    std::wcin.sync();
 
-    std::cout << "Введите средний балл: ";
-    std::cin >> averageGrade;
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::wcout << L"Введите факультет: ";
+    std::wcin >> faculty;
+
+    std::wcout << L"Введите курс: ";
+    std::wcin >> course;
+    std::wcin.clear();
+    std::wcin.sync();
 }
 
 void Student::displayToConsole() const {
-    std::cout << "Имя: " << name
-        << ", Возраст: " << age
-        << ", ID: " << id
-        << ", Средний балл: " << averageGrade
-        << std::endl;
+    std::wcout << L"Имя: " << name << L", Фамилия: " << surname
+        << L", Возраст: " << age << L", Факультет: " << faculty
+        << L", Курс: " << course << std::endl;
 }
 
-void Student::readFromFile(std::ifstream& file) {
-    std::getline(file, name);
-    file >> age;
-    file.ignore();
-    std::getline(file, id);
-    file >> averageGrade;
-    file.ignore();
+void Student::readFromFile(std::wifstream& in) {
+    in >> name >> surname >> age >> faculty >> course;
 }
 
-void Student::writeToFile(std::ofstream& file) const {
-    file << name << std::endl;
-    file << age << std::endl;
-    file << id << std::endl;
-    file << averageGrade << std::endl;
+void Student::writeToFile(std::wofstream& out) const {
+    out << name << L" " << surname << L" " << age << L" " << faculty << L" " << course;
 }
